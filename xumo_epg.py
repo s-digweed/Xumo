@@ -439,6 +439,38 @@ def write_m3u(chans):
     os.replace(OUT_M3U + ".tmp", OUT_M3U)
 
 
+# ── status page (status.json for PlexTV's status.html, Xumo tab) ──
+def write_status(chans, n_streams, epg_written, n_prog=None):
+    try:
+        from status_page import update_status, epg_stats
+    except ImportError:
+        print("status_page.py missing - status page skipped"); return
+    rows = []
+    for cid, ch in chans.items():
+        if not ch["url"]:
+            continue
+        rows.append({"id": cid, "name": ch["name"].replace(" (DRM)", ""), "logo": ch["logo"],
+                     "group": ch["group"], "status": "drm" if ch["drm"] else "free", "detail": ""})
+    iso = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+    n_drm = sum(1 for r in rows if r["status"] == "drm")
+    notes = [f"{n_streams:,} channels in the playlist ({n_drm} DRM-protected)"]
+    if n_prog is not None:
+        notes.append(f"Guide holds {n_prog:,} programmes")
+    health = {"repo": REPO, "every_h": 2, "m3u_updated": iso,
+              "epg_updated": iso if epg_written else None, "notes": notes}
+    if epg_written:
+        health.update(epg_stats(OUT_XML_GZ))
+    update_status("Xumo", {"us": {"name": "United States", "channels": rows}},
+                  "status.json", "status_state.json", health=health)
+
+
+def status_safe(*a, **k):
+    try:
+        write_status(*a, **k)
+    except Exception as e:                      # the playlist matters more than the status page
+        print(f"status page skipped: {e}")
+
+
 def main():
     no_epg = "--no-epg" in sys.argv or os.environ.get("NO_EPG", "").lower() == "true"
     print(f"Xumo US: channel list ({'playlist only' if no_epg else 'playlist + guide'})")
@@ -460,6 +492,7 @@ def main():
     write_m3u(chans)
     print(f"  wrote {OUT_M3U}")
     if no_epg:
+        status_safe(chans, n_streams, False)
         return
 
     fresh = fetch_guide(set(chans))
@@ -475,6 +508,7 @@ def main():
     merged = merge(chans, fresh, old_chans, old_progs)
     write_xml(merged)
     allp = [p for c in merged.values() for p in c["progs"]]
+    status_safe(chans, n_streams, True, len(allp))
     ends = sorted(max(p["stop"] for p in c["progs"]) for c in merged.values())
     hrs = lambda dt: (dt - NOW).total_seconds() / 3600
     print(f"  wrote {OUT_XML_GZ}: {len(merged)} channels, {len(allp)} programmes; runs out in "
