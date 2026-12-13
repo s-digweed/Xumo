@@ -4,7 +4,6 @@ Xumo Play (US) playlist + guide, with a rolling merge.
 
 Built on the endpoints BuddyChewChew's xumo-playlist-generator uses, with these fixes:
   - the guide reads every page of every hour (his stops at 400 channels) and up to 3 days ahead,
-  - extra programme data is asked for (S/E, genre, rating, year, image) and written when sent,
   - rolling merge with the previous guide (past programmes kept KEEP_PAST_H hours),
   - a broken run never publishes: no data, or far fewer channels than last time, keeps the old files,
   - DRM channels are kept, with " (DRM)" added to their name,
@@ -35,11 +34,7 @@ ASSET_URL = "https://android-tv-mds.xumo.com/v2/assets/asset/{aid}.json?f=provid
 EPG_URL_T = "https://valencia-app-mds.xumo.com/v2/epg/10006/{day}/{hour}.json?limit=50&offset={offset}"
 LOGO_T = "https://image.xumo.com/v1/channels/channel/{cid}/168x168.png?type=color_onBlack"
 
-BASIC_FIELDS = ["asset.title", "asset.descriptions"]
-EXTRA_FIELDS = BASIC_FIELDS + ["asset.episodeTitle", "asset.season", "asset.episode",
-                               "asset.episodeNumber", "asset.seasonNumber", "asset.genres",
-                               "asset.ratings", "asset.originalReleaseYear", "asset.contentType",
-                               "asset.type", "asset.images"]
+FIELDS_ASKED = ["asset.title", "asset.episodeTitle", "asset.descriptions"]   # all Xumo sends
 
 OUT_M3U = "xumo_us.m3u"
 OUT_XML_GZ = "xumo_us.xml.gz"
@@ -279,11 +274,7 @@ def epg_page(day, hour, offset, fields):
 
 
 def fetch_guide(chan_ids):
-    fields = EXTRA_FIELDS
-    test = epg_page(NOW.strftime("%Y%m%d"), NOW.hour, 0, fields)
-    if not test or not test.get("channels"):
-        print("  extra fields refused; using basic fields")
-        fields = BASIC_FIELDS
+    fields = FIELDS_ASKED
     slots = []
     for d in range(DAYS):
         day = (NOW + timedelta(days=d)).strftime("%Y%m%d")
