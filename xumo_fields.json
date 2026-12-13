@@ -1,0 +1,39 @@
+{
+ "asset": {
+  "descriptions": {
+   "medium": "The sister of a man who died after robbing a bank when a bomb that was placed around his neck detonated talks about the case.",
+   "small": "A man dies after robbing a bank when a bomb that was placed around his neck detonates.",
+   "tiny": "\"Pizza bomber\" case."
+  },
+  "episodeTitle": "Death Trap",
+  "title": "Dateline NBC"
+ },
+ "channel": {
+  "callsign": "XRIFL-CMS",
+  "description": "This classic hit-series is about the adventures of a dedicated rancher trying to raise his son in the untamed West. Starring Chuck Connors and Johnny Crawford.",
+  "genre": [
+   {
+    "genreId": 776,
+    "value": "Westerns & Country"
+   }
+  ],
+  "guid": {
+   "isPermaLink": false,
+   "permaLink": false,
+   "value": "99951216"
+  },
+  "number": 1107,
+  "properties": {
+   "alt_brand_color": "rgba(0,0,0,1)",
+   "brand_color": "rgba(37,14,11,1)",
+   "has_vod": "true",
+   "is_live": "true"
+  },
+  "title": "The Rifleman"
+ },
+ "schedule": {
+  "assetId": "EP000191553049",
+  "end": "2026-12-14T01:00:00+0000",
+  "start": "2026-12-13T23:00:00+0000"
+ }
+}
