@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          for f in xumo_us.m3u xumo_us.xml.gz xumo_fields.json; do
+          for f in xumo_us.m3u xumo_us.xml.gz xumo_fields.json status.json status_state.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then
