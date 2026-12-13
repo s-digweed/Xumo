@@ -1,0 +1,54 @@
+name: Update Xumo
+
+on:
+  schedule:
+    - cron: '41 4 * * *'      # daily backstop; cron-job.org does the real timing
+  workflow_dispatch:
+    inputs:
+      no_epg:
+        description: 'Playlist only (skip the guide)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xumo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.KEEPALIVE_PAT || github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Build playlist and guide
+        env:
+          NO_EPG: ${{ github.event.inputs.no_epg || 'false' }}
+        run: python xumo_epg.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          for f in xumo_us.m3u xumo_us.xml.gz xumo_fields.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update Xumo US playlist${{ github.event.inputs.no_epg == 'true' && '' || ' and guide' }}"
+          git pull --rebase origin main || git rebase --abort
+          git push --force-with-lease
