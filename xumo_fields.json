@@ -1,12 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "The sister of a man who died after robbing a bank when a bomb that was placed around his neck detonated talks about the case.",
-   "small": "A man dies after robbing a bank when a bomb that was placed around his neck detonates.",
-   "tiny": "\"Pizza bomber\" case."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "Death Trap",
-  "title": "Dateline NBC"
+  "episodeTitle": "Pushing Limits: Dig & Lift",
+  "title": "Morning News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -32,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553049",
-  "end": "2026-12-14T01:00:00+0000",
-  "start": "2026-12-13T23:00:00+0000"
+  "assetId": "EP036471692841",
+  "end": "2026-12-14T13:00:00+0000",
+  "start": "2026-12-14T12:00:00+0000"
  }
 }
