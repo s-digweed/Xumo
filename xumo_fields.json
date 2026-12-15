@@ -1,10 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "Crime & Secrets: The FBI Undercover",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "Risky Business: Food & Waste",
+  "title": "Morning News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371376",
-  "end": "2026-12-15T01:00:00+0000",
-  "start": "2026-12-15T00:00:00+0000"
+  "assetId": "EP036471692843",
+  "end": "2026-12-15T13:00:00+0000",
+  "start": "2026-12-15T12:00:00+0000"
  }
 }
