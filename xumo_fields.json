@@ -1,11 +1,10 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
-   "tiny": "Reporting breaking news and developing stories in real time."
+   "small": "Reporting of breaking news and developing stories in real time."
   },
-  "episodeTitle": "Risky Business: Food & Waste",
-  "title": "Morning News NOW"
+  "episodeTitle": "What Happens When Athletes Get a Piece of the Business? ----- Kayvon Thibodeaux",
+  "title": "Top Story With Tom Llamas"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +30,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP036471692843",
-  "end": "2026-12-15T13:00:00+0000",
-  "start": "2026-12-15T12:00:00+0000"
+  "assetId": "EP040015371377",
+  "end": "2026-12-16T01:00:00+0000",
+  "start": "2026-12-16T00:00:00+0000"
  }
 }
