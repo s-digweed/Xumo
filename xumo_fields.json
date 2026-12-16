@@ -7,27 +7,27 @@
   "title": "Top Story With Tom Llamas"
  },
  "channel": {
-  "callsign": "XCHTRS-CMS",
-  "description": "Get obsessed with classic reality series Cheaters 24/7. People who think their significant other is cheating on them hire a hidden camera crew to investigate their suspicions.",
+  "callsign": "XRIFL-CMS",
+  "description": "This classic hit-series is about the adventures of a dedicated rancher trying to raise his son in the untamed West. Starring Chuck Connors and Johnny Crawford.",
   "genre": [
    {
-    "genreId": 769,
-    "value": "Reality TV"
+    "genreId": 776,
+    "value": "Westerns & Country"
    }
   ],
   "guid": {
    "isPermaLink": false,
    "permaLink": false,
-   "value": "99951252"
+   "value": "99951216"
   },
-  "number": 1707,
+  "number": 1107,
   "properties": {
    "alt_brand_color": "rgba(0,0,0,1)",
-   "brand_color": "rgba(0,0,0,1)",
+   "brand_color": "rgba(37,14,11,1)",
    "has_vod": "true",
    "is_live": "true"
   },
-  "title": "Cheaters"
+  "title": "The Rifleman"
  },
  "schedule": {
   "assetId": "EP040015371378",
