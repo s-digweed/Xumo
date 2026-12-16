@@ -1,11 +1,10 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
-   "tiny": "Reporting breaking news and developing stories in real time."
+   "small": "Reporting of breaking news and developing stories in real time."
   },
-  "episodeTitle": "Life Lessons: Age",
-  "title": "Morning News NOW"
+  "episodeTitle": "Ross Perot Jr. Chairman, The Perot Companies and Hillwood",
+  "title": "Top Story With Tom Llamas"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +30,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP036471692845",
-  "end": "2026-12-16T13:00:00+0000",
-  "start": "2026-12-16T12:00:00+0000"
+  "assetId": "EP040015371378",
+  "end": "2026-12-17T01:00:00+0000",
+  "start": "2026-12-17T00:00:00+0000"
  }
 }
