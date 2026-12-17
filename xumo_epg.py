@@ -18,8 +18,9 @@ Outputs (repo root): xumo_us.m3u, xumo_us.xml.gz (flat XMLTV), xumo_fields.json,
 
 Movie years: Xumo sends no year, so films (Gracenote asset ids starting "MV") get one from
 Rockyou's year list first (free), then TMDB (secret TMDB_API_KEY) - only when TMDB has exactly
-ONE film with that exact title - or, when several share it, the one whose TMDB summary clearly
-matches Xumo's description - so remakes get no year rather than a guess.
+ONE film with that exact title. When several share it: the one whose TMDB cast includes an actor
+Xumo's description names in brackets; if it names nobody, the one whose TMDB summary clearly
+matches the description. Otherwise no year rather than a guess.
 """
 import gzip
 import html
@@ -84,7 +85,8 @@ _YEAR_IN_TITLE = re.compile(r"\(\s*(?:19|20)\d\d\s*\)|\[\s*(?:19|20)\d\d\s*\]")
 _ANY_YEAR = re.compile(r"[\(\[]\s*(?:19|20)\d\d\s*[\)\]]")
 
 def tidy(t, dash=" \u2014 "):
-    """dash: what "--" becomes - " — " in descriptions, " - " in titles and sub-titles."""
+    """dash: what "--" becomes - " — " in descriptions, " - " in titles and sub-titles
+    (where an em dash Xumo sends itself also becomes " - ")."""
     if not t:
         return ""
     t = str(t)
@@ -93,6 +95,8 @@ def tidy(t, dash=" \u2014 "):
     t = _BAD.sub("", t)
     t = re.sub(r'"{2,}', '"', t)
     t = re.sub(r"\s*-{2,3}\s*", dash, t)
+    if dash == " - ":                                   # titles: Xumo's own em dashes too
+        t = re.sub(r"\s*\u2014\s*", " - ", t)
     t = re.sub(r"[ \t\r\n]+", " ", t)
     return t.strip()
 
@@ -390,6 +394,42 @@ def _pick_by_desc(cands, desc):
         return scored[0][1]
     return 0
 
+def _cast_in_desc(desc):
+    """Actor names Xumo puts in brackets: "Wendy Darling (Rachel Hurd-Wood)" -> {"rachelhurdwood"}."""
+    names = set()
+    for grp in re.findall(r"\(([^()]{3,80})\)", desc or ""):
+        for n in re.split(r",|\band\b|&|/", grp):
+            n = n.strip()
+            if re.match(r"^[A-Z][\w.'\-]+(?:\s+[A-Z][\w.'\-]+)+$", n):   # two+ capitalised words
+                names.add(_norm(n))
+    return names
+
+def _tmdb_cast(movie_id):
+    for attempt in range(3):
+        time.sleep(TMDB_PAUSE)
+        try:
+            r = S.get(f"https://api.themoviedb.org/3/movie/{movie_id}/credits", timeout=20,
+                      params={"api_key": TMDB_KEY})
+        except requests.RequestException:
+            continue
+        if r.status_code == 200:
+            return {_norm(c.get("name")) for c in (r.json().get("cast") or [])[:20]}
+        if r.status_code == 404:
+            return set()
+        time.sleep(2 ** attempt)
+    return None
+
+def _pick_by_cast(cands, names):
+    """The one candidate whose TMDB cast includes an actor the description names; else 0."""
+    hits = set()
+    for y, _ov, mid in cands[:6]:
+        cast = _tmdb_cast(mid)
+        if cast is None:
+            return 0
+        if names & cast:
+            hits.add(y)
+    return hits.pop() if len(hits) == 1 else 0
+
 def _tmdb_year(title, desc=""):
     """One clear answer only: the single release year of films whose title matches exactly; if
     several films share it, the one whose summary clearly matches the description."""
@@ -409,22 +449,28 @@ def _tmdb_year(title, desc=""):
         if j is None:
             continue
         saw_reply = True
-        cands = [(int(x["release_date"][:4]), x.get("overview") or "") for x in j.get("results") or []
+        cands = [(int(x["release_date"][:4]), x.get("overview") or "", x.get("id")) for x in j.get("results") or []
                  if key in (_norm(x.get("title")), _norm(x.get("original_title")))
                  and (x.get("release_date") or "")[:4].isdigit()]
-        years = {y for y, _ in cands}
+        years = {c[0] for c in cands}
         if len(years) == 1:
             y = years.pop()
             return y if y <= NOW.year else 0
         if len(years) > 1:                             # several films share the title
-            y = _pick_by_desc(cands, desc)
-            if y:
-                _TIEBREAK[0] += 1
+            names = _cast_in_desc(desc)
+            if names:                                  # the description names actors: they decide
+                y = _pick_by_cast(cands, names)
+                if y:
+                    _TIEBREAK[1] += 1
+            else:                                      # nobody named: the summaries decide
+                y = _pick_by_desc([(c[0], c[1]) for c in cands], desc)
+                if y:
+                    _TIEBREAK[0] += 1
             return y if y <= NOW.year else 0
     return 0 if saw_reply else None                    # None = TMDB unreachable, ask next run
 
-_TIEBREAK = [0]
-MISS_VERSION = 2     # misses saved before the description tie-breaker existed are asked again
+_TIEBREAK = [0, 0]   # picked by summary, picked by cast
+CACHE_VERSION = 3    # entries saved before the cast check (Dec 17 2026) are asked again once
 
 def add_movie_years(fresh):
     films = {}
@@ -440,20 +486,22 @@ def add_movie_years(fresh):
     n_cache = n_rockyou = n_tmdb = n_none = asked = 0
     for key, ps in films.items():
         rec = cache.get(key)
-        year = rec[0] if rec else 0
+        current = rec is not None and len(rec) >= 3 and rec[2] >= CACHE_VERSION
+        year = rec[0] if current else 0
         if year:
             n_cache += 1
         elif rockyou.get(key):
-            year = rockyou[key]; cache[key] = [year, now_s]; n_rockyou += 1
+            year = rockyou[key]; cache[key] = [year, now_s, CACHE_VERSION]; n_rockyou += 1
         elif TMDB_KEY and asked < TMDB_NEW_PER_RUN and \
-                (rec is None or len(rec) < 3 or rec[2] < MISS_VERSION
-                 or now_s - rec[1] > MISS_RECHECK_DAYS * 86400):
+                (not current or now_s - rec[1] > MISS_RECHECK_DAYS * 86400):
             asked += 1
             got = _tmdb_year(ps[0]["title"], ps[0].get("desc", ""))
             if got is not None:
-                cache[key] = [got, now_s] if got else [0, now_s, MISS_VERSION]
+                cache[key] = [got, now_s, CACHE_VERSION]
                 year = got
                 n_tmdb += 1 if got else 0
+            elif rec and rec[0]:
+                year = rec[0]                          # TMDB unreachable: keep last year we had
         if not year:
             n_none += 1
             continue
@@ -463,7 +511,8 @@ def add_movie_years(fresh):
         json.dump(cache, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     os.replace(YEARS_FILE + ".tmp", YEARS_FILE)
     print(f"  movie years: {len(films)} undated film titles -> {n_cache} from cache, {n_rockyou} from Rockyou, "
-          f"{n_tmdb} from TMDB ({asked} looked up, {_TIEBREAK[0]} picked by description), "
+          f"{n_tmdb} from TMDB ({asked} looked up; of those, {_TIEBREAK[1]} picked by cast, "
+          f"{_TIEBREAK[0]} by summary), "
           f"{n_none} left without a year (no clear match)"
           + ("" if TMDB_KEY else " - TMDB_API_KEY not set"))
 
