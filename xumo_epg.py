@@ -35,6 +35,12 @@ EPG_URL_T = "https://valencia-app-mds.xumo.com/v2/epg/10006/{day}/{hour}.json?li
 LOGO_T = "https://image.xumo.com/v1/channels/channel/{cid}/168x168.png?type=color_onBlack"
 
 FIELDS_ASKED = ["asset.title", "asset.episodeTitle", "asset.descriptions"]   # all Xumo sends
+# TEST (Dec 2026): a few sample hours are also read asking for these, only to see (in
+# xumo_fields.json -> "asset_test", and the log) whether Xumo sends a release year / content
+# type / genre. The guide itself is still built from FIELDS_ASKED, so its output is unchanged.
+FIELDS_TEST = ["asset.originalReleaseYear", "asset.releaseYear", "asset.year", "asset.contentType",
+               "asset.type", "asset.genres", "asset.genre", "asset.season", "asset.episode",
+               "asset.ratings"]
 
 OUT_M3U = "xumo_us.m3u"
 OUT_XML_GZ = "xumo_us.xml.gz"
@@ -59,7 +65,7 @@ BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 EPG_PUBLIC = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{OUT_XML_GZ}"
 
 NOW = datetime.now(timezone.utc)
-FIELDS = {"channel": {}, "asset": {}, "schedule": {}}
+FIELDS = {"channel": {}, "asset": {}, "schedule": {}, "asset_test": {}}
 S = requests.Session()
 
 
@@ -323,6 +329,36 @@ def fetch_guide(chan_ids):
     return {cid: sorted(v.values(), key=lambda p: p["start"]) for cid, v in progs.items()}
 
 
+def probe_test_fields():
+    """Read 3 sample hours asking for FIELDS_TEST too; report what comes back. Read-only."""
+    fields = FIELDS_ASKED + FIELDS_TEST
+    pages = n_assets = 0
+    for d_h in (0, 6, 12):
+        t = NOW + timedelta(hours=d_h)
+        for offset in range(0, 2000, PAGE):
+            data = epg_page(t.strftime("%Y%m%d"), t.hour, offset, fields)
+            chans = (data or {}).get("channels") or []
+            if not chans:
+                break
+            pages += 1
+            assets = data.get("assets") or {}
+            for a in (assets.values() if isinstance(assets, dict) else assets):
+                if isinstance(a, dict):
+                    n_assets += 1
+                    note(FIELDS["asset_test"], a)
+            if len(chans) < PAGE:
+                break
+    if not pages:
+        print("  field test: Xumo refused the extra fields (no pages came back)")
+        return
+    got = FIELDS["asset_test"]
+    new = sorted(set(got) - set(FIELDS["asset"]))
+    print(f"  field test: {pages} pages, {n_assets} assets; fields returned: {', '.join(sorted(got))}")
+    print(f"  field test: NEW fields beyond the usual ones: {', '.join(new) or 'none'}")
+    for k in new:
+        print(f"    {k} example: {str(got[k])[:120]}")
+
+
 # ── previous guide + merge ──
 def load_previous():
     if not os.path.exists(OUT_XML_GZ):
@@ -502,6 +538,10 @@ def main():
     if with_progs == 0 or (old_chans and with_progs < MIN_RATIO * len(old_chans)):
         print("ERROR: guide fetch too thin; keeping the previous guide")
         sys.exit(1)
+    try:
+        probe_test_fields()
+    except Exception as e:                      # the test must never break the run
+        print(f"  field test skipped: {e}")
     with open(OUT_FIELDS, "w", encoding="utf-8") as f:
         json.dump(FIELDS, f, ensure_ascii=False, indent=1, sort_keys=True, default=str)
     print(f"  asset fields sent: {', '.join(sorted(FIELDS['asset']))}")
