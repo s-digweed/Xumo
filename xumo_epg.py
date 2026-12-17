@@ -35,9 +35,9 @@ EPG_URL_T = "https://valencia-app-mds.xumo.com/v2/epg/10006/{day}/{hour}.json?li
 LOGO_T = "https://image.xumo.com/v1/channels/channel/{cid}/168x168.png?type=color_onBlack"
 
 FIELDS_ASKED = ["asset.title", "asset.episodeTitle", "asset.descriptions"]   # all Xumo sends
-# TEST (Dec 2026): a few sample hours are also read asking for these, only to see (in
-# xumo_fields.json -> "asset_test", and the log) whether Xumo sends a release year / content
-# type / genre. The guide itself is still built from FIELDS_ASKED, so its output is unchanged.
+# TEST (Dec 2026): each of these is asked for ON ITS OWN on one sample page, to see (log +
+# xumo_fields.json -> "asset_test") which Xumo accepts. The guide is still built from
+# FIELDS_ASKED only, so its output is unchanged.
 FIELDS_TEST = ["asset.originalReleaseYear", "asset.releaseYear", "asset.year", "asset.contentType",
                "asset.type", "asset.genres", "asset.genre", "asset.season", "asset.episode",
                "asset.ratings"]
@@ -67,6 +67,7 @@ EPG_PUBLIC = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{OUT_XML_GZ}"
 NOW = datetime.now(timezone.utc)
 FIELDS = {"channel": {}, "asset": {}, "schedule": {}, "asset_test": {}}
 S = requests.Session()
+PREFIXES, MOVIE_EXAMPLES = {}, set()     # test: Gracenote asset-id prefixes (MV = movie, EP = episode, SH = show)
 
 
 # ── text clean-up ──
@@ -321,6 +322,11 @@ def fetch_guide(chan_ids):
                         a, b = parse_time(s.get("start")), parse_time(s.get("end"))
                         aid = str(s.get("assetId") or "")
                         asset = assets.get(aid) or {}
+                        pre = re.match(r"[A-Z]+", aid)
+                        pre = pre.group(0) if pre else "(none)"
+                        PREFIXES[pre] = PREFIXES.get(pre, 0) + 1
+                        if pre == "MV" and asset.get("title") and len(MOVIE_EXAMPLES) < 3000:
+                            MOVIE_EXAMPLES.add(tidy(asset.get("title")))
                         note(FIELDS["asset"], asset)
                         if not a or not b or b <= a or not asset:
                             continue
@@ -330,33 +336,23 @@ def fetch_guide(chan_ids):
 
 
 def probe_test_fields():
-    """Read 3 sample hours asking for FIELDS_TEST too; report what comes back. Read-only."""
-    fields = FIELDS_ASKED + FIELDS_TEST
-    pages = n_assets = 0
-    for d_h in (0, 6, 12):
-        t = NOW + timedelta(hours=d_h)
-        for offset in range(0, 2000, PAGE):
-            data = epg_page(t.strftime("%Y%m%d"), t.hour, offset, fields)
-            chans = (data or {}).get("channels") or []
-            if not chans:
-                break
-            pages += 1
-            assets = data.get("assets") or {}
-            for a in (assets.values() if isinstance(assets, dict) else assets):
-                if isinstance(a, dict):
-                    n_assets += 1
-                    note(FIELDS["asset_test"], a)
-            if len(chans) < PAGE:
-                break
-    if not pages:
-        print("  field test: Xumo refused the extra fields (no pages came back)")
-        return
-    got = FIELDS["asset_test"]
-    new = sorted(set(got) - set(FIELDS["asset"]))
-    print(f"  field test: {pages} pages, {n_assets} assets; fields returned: {', '.join(sorted(got))}")
-    print(f"  field test: NEW fields beyond the usual ones: {', '.join(new) or 'none'}")
-    for k in new:
-        print(f"    {k} example: {str(got[k])[:120]}")
+    """Ask for each FIELDS_TEST field ON ITS OWN on one sample page, so one bad name can't hide
+    the others; log which Xumo accepts and what comes back. Read-only."""
+    day, hour = NOW.strftime("%Y%m%d"), NOW.hour
+    for f in FIELDS_TEST:
+        data = epg_page(day, hour, 0, FIELDS_ASKED + [f])
+        if not (data or {}).get("channels"):
+            print(f"  field test: {f} -> refused")
+            continue
+        key = f.split(".", 1)[1]
+        assets = data.get("assets") or {}
+        vals = [a.get(key) for a in (assets.values() if isinstance(assets, dict) else assets)
+                if isinstance(a, dict) and a.get(key) not in (None, "", [], {})]
+        for a in (assets.values() if isinstance(assets, dict) else assets):
+            if isinstance(a, dict):
+                note(FIELDS["asset_test"], a)
+        ex = f" e.g. {str(vals[0])[:100]}" if vals else ""
+        print(f"  field test: {f} -> accepted, filled on {len(vals)} of {len(assets)} assets{ex}")
 
 
 # ── previous guide + merge ──
@@ -538,6 +534,12 @@ def main():
     if with_progs == 0 or (old_chans and with_progs < MIN_RATIO * len(old_chans)):
         print("ERROR: guide fetch too thin; keeping the previous guide")
         sys.exit(1)
+    tot = sum(PREFIXES.values()) or 1
+    print("  asset-id prefixes (MV = movie, EP = episode, SH = show): " +
+          ", ".join(f"{k} {v} ({100 * v // tot}%)" for k, v in sorted(PREFIXES.items(), key=lambda kv: -kv[1])))
+    with_year = sorted(t for t in MOVIE_EXAMPLES if _ANY_YEAR.search(t))
+    print(f"  MV titles: {len(MOVIE_EXAMPLES)} distinct, {len(with_year)} already with a year in the title")
+    print("    examples: " + "; ".join(sorted(MOVIE_EXAMPLES)[:12]))
     try:
         probe_test_fields()
     except Exception as e:                      # the test must never break the run
