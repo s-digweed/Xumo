@@ -12,10 +12,16 @@ Built on the endpoints BuddyChewChew's xumo-playlist-generator uses, with these 
 
 Run:  python xumo_epg.py            -> playlist + guide
       python xumo_epg.py --no-epg   -> playlist only (fresh stream links, quick)
-Outputs (repo root): xumo_us.m3u, xumo_us.xml.gz (flat XMLTV), xumo_fields.json.
+Outputs (repo root): xumo_us.m3u, xumo_us.xml.gz (flat XMLTV), xumo_fields.json,
+                     xumo_years.json (movie-year cache - keep it committed, it saves lookups).
+
+Movie years: Xumo sends no year, so films (Gracenote asset ids starting "MV") get one from
+Rockyou's year list first (free), then TMDB (secret TMDB_API_KEY) - only when TMDB has exactly
+ONE film with that exact title, so remakes ("A Christmas Carol") get no year rather than a guess.
 """
 import gzip
 import html
+import unicodedata
 import json
 import os
 import re
@@ -35,12 +41,6 @@ EPG_URL_T = "https://valencia-app-mds.xumo.com/v2/epg/10006/{day}/{hour}.json?li
 LOGO_T = "https://image.xumo.com/v1/channels/channel/{cid}/168x168.png?type=color_onBlack"
 
 FIELDS_ASKED = ["asset.title", "asset.episodeTitle", "asset.descriptions"]   # all Xumo sends
-# TEST (Dec 2026): each of these is asked for ON ITS OWN on one sample page, to see (log +
-# xumo_fields.json -> "asset_test") which Xumo accepts. The guide is still built from
-# FIELDS_ASKED only, so its output is unchanged.
-FIELDS_TEST = ["asset.originalReleaseYear", "asset.releaseYear", "asset.year", "asset.contentType",
-               "asset.type", "asset.genres", "asset.genre", "asset.season", "asset.episode",
-               "asset.ratings"]
 
 OUT_M3U = "xumo_us.m3u"
 OUT_XML_GZ = "xumo_us.xml.gz"
@@ -64,10 +64,16 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "s-digweed/Xumo")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 EPG_PUBLIC = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{OUT_XML_GZ}"
 
+YEARS_FILE = "xumo_years.json"
+ROCKYOU_YEARS = "https://raw.githubusercontent.com/s-digweed/Rockyou/main/roku_meta.json.gz"
+TMDB_KEY = os.environ.get("TMDB_API_KEY", "").strip()
+TMDB_PAUSE = 0.12           # seconds between TMDB calls (it refuses bursts)
+TMDB_NEW_PER_RUN = 800      # most new titles looked up in one run
+MISS_RECHECK_DAYS = 30      # a title TMDB couldn't date is asked again after this
+
 NOW = datetime.now(timezone.utc)
-FIELDS = {"channel": {}, "asset": {}, "schedule": {}, "asset_test": {}}
+FIELDS = {"channel": {}, "asset": {}, "schedule": {}}
 S = requests.Session()
-PREFIXES, MOVIE_EXAMPLES = {}, set()     # test: Gracenote asset-id prefixes (MV = movie, EP = episode, SH = show)
 
 
 # ── text clean-up ──
@@ -322,37 +328,111 @@ def fetch_guide(chan_ids):
                         a, b = parse_time(s.get("start")), parse_time(s.get("end"))
                         aid = str(s.get("assetId") or "")
                         asset = assets.get(aid) or {}
-                        pre = re.match(r"[A-Z]+", aid)
-                        pre = pre.group(0) if pre else "(none)"
-                        PREFIXES[pre] = PREFIXES.get(pre, 0) + 1
-                        if pre == "MV" and asset.get("title") and len(MOVIE_EXAMPLES) < 3000:
-                            MOVIE_EXAMPLES.add(tidy(asset.get("title")))
                         note(FIELDS["asset"], asset)
                         if not a or not b or b <= a or not asset:
                             continue
-                        progs.setdefault(cid, {})[a] = build_prog(a, b, asset)
+                        prog = build_prog(a, b, asset)
+                        prog["movie"] = aid.startswith("MV")     # Gracenote id: MV = film
+                        progs.setdefault(cid, {})[a] = prog
     print(f"  guide: {len(slots)} hours read, {empty_hours} empty")
     return {cid: sorted(v.values(), key=lambda p: p["start"]) for cid, v in progs.items()}
 
 
-def probe_test_fields():
-    """Ask for each FIELDS_TEST field ON ITS OWN on one sample page, so one bad name can't hide
-    the others; log which Xumo accepts and what comes back. Read-only."""
-    day, hour = NOW.strftime("%Y%m%d"), NOW.hour
-    for f in FIELDS_TEST:
-        data = epg_page(day, hour, 0, FIELDS_ASKED + [f])
-        if not (data or {}).get("channels"):
-            print(f"  field test: {f} -> refused")
+# ── movie years ──
+def _norm(t):
+    t = unicodedata.normalize("NFKD", t or "")
+    t = "".join(c for c in t if not unicodedata.combining(c)).lower().replace("&", "and")
+    return re.sub(r"[^a-z0-9]", "", t)
+
+def _has_year(title):
+    return bool(_YEAR_IN_TITLE.search(title) or re.search(r"\b(?:19|20)\d\d\s*$", title))
+
+def _load_years():
+    try:
+        with open(YEARS_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+def _rockyou_years():
+    """Years Rockyou already found for films ({normalized title: year}), free to reuse."""
+    try:
+        r = S.get(ROCKYOU_YEARS, timeout=30)
+        if r.status_code != 200:
+            return {}
+        data = json.loads(gzip.decompress(r.content))
+        return {k: int(v[0]) for k, v in (data.get("movie_year") or {}).items()
+                if isinstance(v, list) and v and str(v[0]).isdigit() and int(v[0]) > 0}
+    except Exception as e:
+        print(f"  Rockyou year list unavailable ({type(e).__name__}); TMDB only")
+        return {}
+
+def _tmdb_year(title):
+    """One clear answer only: the single release year of films whose title matches exactly."""
+    key, saw_reply = _norm(title), False
+    for lang in ("en-US", "es-MX"):
+        j = None
+        for attempt in range(3):
+            time.sleep(TMDB_PAUSE)
+            try:
+                r = S.get("https://api.themoviedb.org/3/search/movie", timeout=20,
+                          params={"api_key": TMDB_KEY, "query": title, "language": lang})
+            except requests.RequestException:
+                continue
+            if r.status_code == 200:
+                j = r.json(); break
+            time.sleep(2 ** attempt)
+        if j is None:
             continue
-        key = f.split(".", 1)[1]
-        assets = data.get("assets") or {}
-        vals = [a.get(key) for a in (assets.values() if isinstance(assets, dict) else assets)
-                if isinstance(a, dict) and a.get(key) not in (None, "", [], {})]
-        for a in (assets.values() if isinstance(assets, dict) else assets):
-            if isinstance(a, dict):
-                note(FIELDS["asset_test"], a)
-        ex = f" e.g. {str(vals[0])[:100]}" if vals else ""
-        print(f"  field test: {f} -> accepted, filled on {len(vals)} of {len(assets)} assets{ex}")
+        saw_reply = True
+        years = {(x.get("release_date") or "")[:4] for x in j.get("results") or []
+                 if key in (_norm(x.get("title")), _norm(x.get("original_title")))
+                 and (x.get("release_date") or "")[:4].isdigit()}
+        if len(years) == 1:
+            y = int(years.pop())
+            return y if y <= NOW.year else 0
+        if len(years) > 1:
+            return 0                                   # several films share the title: no guess
+    return 0 if saw_reply else None                    # None = TMDB unreachable, ask next run
+
+def add_movie_years(fresh):
+    films = {}
+    for progs in fresh.values():
+        for p in progs:
+            if p.get("movie") and p["title"] and not _has_year(p["title"]):
+                films.setdefault(_norm(p["title"]), []).append(p)
+    if not films:
+        print("  movie years: no undated films in this guide")
+        return
+    cache, now_s = _load_years(), int(NOW.timestamp())
+    rockyou = _rockyou_years()
+    n_cache = n_rockyou = n_tmdb = n_none = asked = 0
+    for key, ps in films.items():
+        rec = cache.get(key)
+        year = rec[0] if rec else 0
+        if year:
+            n_cache += 1
+        elif rockyou.get(key):
+            year = rockyou[key]; cache[key] = [year, now_s]; n_rockyou += 1
+        elif TMDB_KEY and asked < TMDB_NEW_PER_RUN and \
+                (rec is None or now_s - rec[1] > MISS_RECHECK_DAYS * 86400):
+            asked += 1
+            got = _tmdb_year(ps[0]["title"])
+            if got is not None:
+                cache[key] = [got, now_s]
+                year = got
+                n_tmdb += 1 if got else 0
+        if not year:
+            n_none += 1
+            continue
+        for p in ps:
+            p["title"] = one_year(f"{p['title']} ({year})")
+    with open(YEARS_FILE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    os.replace(YEARS_FILE + ".tmp", YEARS_FILE)
+    print(f"  movie years: {len(films)} undated film titles -> {n_cache} from cache, {n_rockyou} from Rockyou, "
+          f"{n_tmdb} from TMDB ({asked} looked up), {n_none} left without a year (no single exact match)"
+          + ("" if TMDB_KEY else " - TMDB_API_KEY not set"))
 
 
 # ── previous guide + merge ──
@@ -534,19 +614,13 @@ def main():
     if with_progs == 0 or (old_chans and with_progs < MIN_RATIO * len(old_chans)):
         print("ERROR: guide fetch too thin; keeping the previous guide")
         sys.exit(1)
-    tot = sum(PREFIXES.values()) or 1
-    print("  asset-id prefixes (MV = movie, EP = episode, SH = show): " +
-          ", ".join(f"{k} {v} ({100 * v // tot}%)" for k, v in sorted(PREFIXES.items(), key=lambda kv: -kv[1])))
-    with_year = sorted(t for t in MOVIE_EXAMPLES if _ANY_YEAR.search(t))
-    print(f"  MV titles: {len(MOVIE_EXAMPLES)} distinct, {len(with_year)} already with a year in the title")
-    print("    examples: " + "; ".join(sorted(MOVIE_EXAMPLES)[:12]))
-    try:
-        probe_test_fields()
-    except Exception as e:                      # the test must never break the run
-        print(f"  field test skipped: {e}")
     with open(OUT_FIELDS, "w", encoding="utf-8") as f:
         json.dump(FIELDS, f, ensure_ascii=False, indent=1, sort_keys=True, default=str)
     print(f"  asset fields sent: {', '.join(sorted(FIELDS['asset']))}")
+    try:
+        add_movie_years(fresh)
+    except Exception as e:                      # years are a nicety; never block the guide
+        print(f"  movie years skipped: {e}")
     merged = merge(chans, fresh, old_chans, old_progs)
     write_xml(merged)
     allp = [p for c in merged.values() for p in c["progs"]]
