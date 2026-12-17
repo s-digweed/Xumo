@@ -7,7 +7,8 @@ Built on the endpoints BuddyChewChew's xumo-playlist-generator uses, with these 
   - rolling merge with the previous guide (past programmes kept KEEP_PAST_H hours),
   - a broken run never publishes: no data, or far fewer channels than last time, keeps the old files,
   - DRM channels are kept, with " (DRM)" added to their name,
-  - house text rules: "S01 E02", films "Title (Year)" with one year only, " — " for "--",
+  - house text rules: "S01 E02", films "Title (Year)" with one year only, "--" -> " - " in titles
+    and sub-titles and " — " in descriptions,
     descriptions end with punctuation.
 
 Run:  python xumo_epg.py            -> playlist + guide
@@ -17,7 +18,8 @@ Outputs (repo root): xumo_us.m3u, xumo_us.xml.gz (flat XMLTV), xumo_fields.json,
 
 Movie years: Xumo sends no year, so films (Gracenote asset ids starting "MV") get one from
 Rockyou's year list first (free), then TMDB (secret TMDB_API_KEY) - only when TMDB has exactly
-ONE film with that exact title, so remakes ("A Christmas Carol") get no year rather than a guess.
+ONE film with that exact title - or, when several share it, the one whose TMDB summary clearly
+matches Xumo's description - so remakes get no year rather than a guess.
 """
 import gzip
 import html
@@ -81,7 +83,8 @@ _BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffd\u200b-\u200d\u2060
 _YEAR_IN_TITLE = re.compile(r"\(\s*(?:19|20)\d\d\s*\)|\[\s*(?:19|20)\d\d\s*\]")
 _ANY_YEAR = re.compile(r"[\(\[]\s*(?:19|20)\d\d\s*[\)\]]")
 
-def tidy(t):
+def tidy(t, dash=" \u2014 "):
+    """dash: what "--" becomes - " — " in descriptions, " - " in titles and sub-titles."""
     if not t:
         return ""
     t = str(t)
@@ -89,7 +92,7 @@ def tidy(t):
         t = html.unescape(t)
     t = _BAD.sub("", t)
     t = re.sub(r'"{2,}', '"', t)
-    t = re.sub(r"\s*-{2,3}\s*", " \u2014 ", t)
+    t = re.sub(r"\s*-{2,3}\s*", dash, t)
     t = re.sub(r"[ \t\r\n]+", " ", t)
     return t.strip()
 
@@ -243,8 +246,8 @@ def num(v):
 _SE = re.compile(r"\bS(?:eason)?\s*(\d{1,2})\s*[:,.\-]?\s*E(?:p(?:isode)?)?\s*(\d{1,3})\b[\s:\-\u2014]*", re.I)
 
 def build_prog(a, b, asset):
-    title = tidy(asset.get("title")) or "No Title"
-    sub = tidy(first(asset, ("episodeTitle", "subTitle", "subtitle")))
+    title = tidy(asset.get("title"), " - ") or "No Title"
+    sub = tidy(first(asset, ("episodeTitle", "subTitle", "subtitle")), " - ")
     d = asset.get("descriptions") or {}
     desc = tidy((d.get("large") or d.get("medium") or d.get("small") or d.get("tiny") or "")
                 if isinstance(d, dict) else d)
@@ -255,9 +258,9 @@ def build_prog(a, b, asset):
         if m and not ep:
             season, ep = int(m.group(1)), int(m.group(2))
             if src is sub:
-                sub = tidy(_SE.sub("", sub))
+                sub = tidy(_SE.sub("", sub), " - ")
             else:
-                title = tidy(_SE.sub(" ", title)).strip(" -:\u2014")
+                title = tidy(_SE.sub(" ", title), " - ").strip(" -:\u2014")
     if sub and sub.lower() == title.lower():
         sub = ""
     genre = tidy(first(asset, ("genres", "genre")))
@@ -367,8 +370,29 @@ def _rockyou_years():
         print(f"  Rockyou year list unavailable ({type(e).__name__}); TMDB only")
         return {}
 
-def _tmdb_year(title):
-    """One clear answer only: the single release year of films whose title matches exactly."""
+_STOP = set("that this with from they their them have into after when while about been were what will "
+            "your than then only also over more most must just some such each other which where these "
+            "those there here being does very much like story film movie life young".split())
+
+def _words(t):
+    return {w for w in re.findall(r"[a-z]{4,}", (t or "").lower()) if w not in _STOP}
+
+def _pick_by_desc(cands, desc):
+    """Several films share the exact title: take the one whose TMDB summary clearly matches
+    Xumo's description (4+ shared words and 3+ more than the runner-up); else no year."""
+    mine = _words(desc)
+    if len(mine) < 4:
+        return 0
+    scored = sorted(((len(mine & _words(ov)), y) for y, ov in cands), reverse=True)
+    best = scored[0][0]
+    runner = scored[1][0] if len(scored) > 1 else 0
+    if best >= 4 and best >= runner + 3 and len({y for n, y in scored if n == best}) == 1:
+        return scored[0][1]
+    return 0
+
+def _tmdb_year(title, desc=""):
+    """One clear answer only: the single release year of films whose title matches exactly; if
+    several films share it, the one whose summary clearly matches the description."""
     key, saw_reply = _norm(title), False
     for lang in ("en-US", "es-MX"):
         j = None
@@ -385,15 +409,22 @@ def _tmdb_year(title):
         if j is None:
             continue
         saw_reply = True
-        years = {(x.get("release_date") or "")[:4] for x in j.get("results") or []
+        cands = [(int(x["release_date"][:4]), x.get("overview") or "") for x in j.get("results") or []
                  if key in (_norm(x.get("title")), _norm(x.get("original_title")))
-                 and (x.get("release_date") or "")[:4].isdigit()}
+                 and (x.get("release_date") or "")[:4].isdigit()]
+        years = {y for y, _ in cands}
         if len(years) == 1:
-            y = int(years.pop())
+            y = years.pop()
             return y if y <= NOW.year else 0
-        if len(years) > 1:
-            return 0                                   # several films share the title: no guess
+        if len(years) > 1:                             # several films share the title
+            y = _pick_by_desc(cands, desc)
+            if y:
+                _TIEBREAK[0] += 1
+            return y if y <= NOW.year else 0
     return 0 if saw_reply else None                    # None = TMDB unreachable, ask next run
+
+_TIEBREAK = [0]
+MISS_VERSION = 2     # misses saved before the description tie-breaker existed are asked again
 
 def add_movie_years(fresh):
     films = {}
@@ -415,11 +446,12 @@ def add_movie_years(fresh):
         elif rockyou.get(key):
             year = rockyou[key]; cache[key] = [year, now_s]; n_rockyou += 1
         elif TMDB_KEY and asked < TMDB_NEW_PER_RUN and \
-                (rec is None or now_s - rec[1] > MISS_RECHECK_DAYS * 86400):
+                (rec is None or len(rec) < 3 or rec[2] < MISS_VERSION
+                 or now_s - rec[1] > MISS_RECHECK_DAYS * 86400):
             asked += 1
-            got = _tmdb_year(ps[0]["title"])
+            got = _tmdb_year(ps[0]["title"], ps[0].get("desc", ""))
             if got is not None:
-                cache[key] = [got, now_s]
+                cache[key] = [got, now_s] if got else [0, now_s, MISS_VERSION]
                 year = got
                 n_tmdb += 1 if got else 0
         if not year:
@@ -431,7 +463,8 @@ def add_movie_years(fresh):
         json.dump(cache, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     os.replace(YEARS_FILE + ".tmp", YEARS_FILE)
     print(f"  movie years: {len(films)} undated film titles -> {n_cache} from cache, {n_rockyou} from Rockyou, "
-          f"{n_tmdb} from TMDB ({asked} looked up), {n_none} left without a year (no single exact match)"
+          f"{n_tmdb} from TMDB ({asked} looked up, {_TIEBREAK[0]} picked by description), "
+          f"{n_none} left without a year (no clear match)"
           + ("" if TMDB_KEY else " - TMDB_API_KEY not set"))
 
 
