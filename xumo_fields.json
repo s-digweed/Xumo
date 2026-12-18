@@ -1,11 +1,10 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
-   "tiny": "Reporting breaking news and developing stories in real time."
+   "small": "Reporting of breaking news and developing stories in real time."
   },
-  "episodeTitle": "How Crime Works: Finance",
-  "title": "Morning News NOW"
+  "episodeTitle": "George Yeo and Kishore Mahbubani in conversation with Mishal Husain in Singapore",
+  "title": "Top Story With Tom Llamas"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +30,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP036471692849",
-  "end": "2026-12-18T13:00:00+0000",
-  "start": "2026-12-18T12:00:00+0000"
+  "assetId": "EP040015371380",
+  "end": "2026-12-19T01:00:00+0000",
+  "start": "2026-12-19T00:00:00+0000"
  }
 }
