@@ -1,10 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "Tech & Innovation: Nuclear",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "How Crime Works: Finance",
+  "title": "Morning News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371379",
-  "end": "2026-12-18T01:00:00+0000",
-  "start": "2026-12-18T00:00:00+0000"
+  "assetId": "EP036471692849",
+  "end": "2026-12-18T13:00:00+0000",
+  "start": "2026-12-18T12:00:00+0000"
  }
 }
