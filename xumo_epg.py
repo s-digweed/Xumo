@@ -97,6 +97,7 @@ def tidy(t, dash=" \u2014 "):
     t = re.sub(r"\s*-{2,3}\s*", dash, t)
     if dash == " - ":                                   # titles: Xumo's own em dashes too
         t = re.sub(r"\s*\u2014\s*", " - ", t)
+        t = re.sub(r"\s+:(?=\s)", ":", t)              # "Bad Ass 2 : Bad Asses" -> "Bad Ass 2: Bad Asses"
     t = re.sub(r"[ \t\r\n]+", " ", t)
     return t.strip()
 
