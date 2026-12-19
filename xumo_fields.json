@@ -9,27 +9,27 @@
   "title": "Dateline NBC"
  },
  "channel": {
-  "callsign": "XUNSMYS",
-  "description": "Put on your trench coat and join Robert Stack in a never-ending marathon of UNSOLVED MYSTERIES. This series covers crimes, tales of lost love, unexplained history and paranormal events.",
+  "callsign": "XCHTRS-CMS",
+  "description": "Get obsessed with classic reality series Cheaters 24/7. People who think their significant other is cheating on them hire a hidden camera crew to investigate their suspicions.",
   "genre": [
    {
-    "genreId": 760,
-    "value": "Crime TV"
+    "genreId": 769,
+    "value": "Reality TV"
    }
   ],
   "guid": {
    "isPermaLink": false,
    "permaLink": false,
-   "value": "99991680"
+   "value": "99951252"
   },
-  "number": 703,
+  "number": 1707,
   "properties": {
    "alt_brand_color": "rgba(0,0,0,1)",
-   "brand_color": "rgba(82,31,79,1)",
+   "brand_color": "rgba(0,0,0,1)",
    "has_vod": "true",
    "is_live": "true"
   },
-  "title": "Unsolved Mysteries"
+  "title": "Cheaters"
  },
  "schedule": {
   "assetId": "EP000191553068",
