@@ -1,10 +1,12 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "Lester Holt spends two nights locked up and embedded inside the largest maximum security prison in America, the notorious Louisiana State Penitentiary, also known as Angola.",
+   "small": "Lester Holt spends two nights locked up and embedded inside Louisiana State Penitentiary.",
+   "tiny": "Lester Holt spends two nights in Angola."
   },
-  "episodeTitle": "George Yeo and Kishore Mahbubani in conversation with Mishal Husain in Singapore",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "Life Inside",
+  "title": "Dateline NBC"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371380",
-  "end": "2026-12-19T01:00:00+0000",
-  "start": "2026-12-19T00:00:00+0000"
+  "assetId": "EP000191553101",
+  "end": "2026-12-19T13:00:00+0000",
+  "start": "2026-12-19T12:00:00+0000"
  }
 }
