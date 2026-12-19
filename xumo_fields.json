@@ -9,27 +9,27 @@
   "title": "Dateline NBC"
  },
  "channel": {
-  "callsign": "XRIFL-CMS",
-  "description": "This classic hit-series is about the adventures of a dedicated rancher trying to raise his son in the untamed West. Starring Chuck Connors and Johnny Crawford.",
+  "callsign": "XUNSMYS",
+  "description": "Put on your trench coat and join Robert Stack in a never-ending marathon of UNSOLVED MYSTERIES. This series covers crimes, tales of lost love, unexplained history and paranormal events.",
   "genre": [
    {
-    "genreId": 776,
-    "value": "Westerns & Country"
+    "genreId": 760,
+    "value": "Crime TV"
    }
   ],
   "guid": {
    "isPermaLink": false,
    "permaLink": false,
-   "value": "99951216"
+   "value": "99991680"
   },
-  "number": 1107,
+  "number": 703,
   "properties": {
    "alt_brand_color": "rgba(0,0,0,1)",
-   "brand_color": "rgba(37,14,11,1)",
+   "brand_color": "rgba(82,31,79,1)",
    "has_vod": "true",
    "is_live": "true"
   },
-  "title": "The Rifleman"
+  "title": "Unsolved Mysteries"
  },
  "schedule": {
   "assetId": "EP000191553068",
