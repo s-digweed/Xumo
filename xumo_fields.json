@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Lester Holt spends two nights locked up and embedded inside the largest maximum security prison in America, the notorious Louisiana State Penitentiary, also known as Angola.",
-   "small": "Lester Holt spends two nights locked up and embedded inside Louisiana State Penitentiary.",
-   "tiny": "Lester Holt spends two nights in Angola."
+   "medium": "A man disappears after a duck hunting trip in Florida on his sixth wedding anniversary and is later found to have been murdered.",
+   "small": "A man disappears after a duck hunting trip in Florida and is later found to have been murdered.",
+   "tiny": "A Florida man is found murdered."
   },
-  "episodeTitle": "Life Inside",
+  "episodeTitle": "Secrets of Lake Seminole",
   "title": "Dateline NBC"
  },
  "channel": {
@@ -32,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553101",
-  "end": "2026-12-19T13:00:00+0000",
-  "start": "2026-12-19T12:00:00+0000"
+  "assetId": "EP000191553068",
+  "end": "2026-12-20T01:00:00+0000",
+  "start": "2026-12-20T00:00:00+0000"
  }
 }
