@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "A man disappears after a duck hunting trip in Florida on his sixth wedding anniversary and is later found to have been murdered.",
-   "small": "A man disappears after a duck hunting trip in Florida and is later found to have been murdered.",
-   "tiny": "A Florida man is found murdered."
+   "medium": "A Jacksonville, Fla., firefighter discovers a disturbingly violent scene in his darkened bedroom on a Halloween weekend.",
+   "small": "A Jacksonville, Fla., firefighter discovers a disturbingly violent scene in his darkened bedroom.",
+   "tiny": "A firefighter discovers a violent scene."
   },
-  "episodeTitle": "Secrets of Lake Seminole",
+  "episodeTitle": "In Cold Blood",
   "title": "Dateline NBC"
  },
  "channel": {
@@ -32,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553068",
-  "end": "2026-12-20T01:00:00+0000",
-  "start": "2026-12-20T00:00:00+0000"
+  "assetId": "EP000191552906",
+  "end": "2026-12-20T14:00:00+0000",
+  "start": "2026-12-20T12:00:00+0000"
  }
 }
