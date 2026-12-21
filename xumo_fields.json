@@ -1,12 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "When two tragic deaths occur within one week of each other in a wealthy city in California, families begin to wonder what happened inside a beachfront mansion.",
-   "small": "Two tragic deaths occur within one week of each other in a wealthy city in California.",
-   "tiny": "Two tragic deaths in a California city."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "The Mansion on Ocean Boulevard",
-  "title": "Dateline NBC"
+  "episodeTitle": "Made in America: Food",
+  "title": "Morning News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -32,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553052",
-  "end": "2026-12-21T01:00:00+0000",
-  "start": "2026-12-21T00:00:00+0000"
+  "assetId": "EP036471692851",
+  "end": "2026-12-21T13:00:00+0000",
+  "start": "2026-12-21T12:00:00+0000"
  }
 }
