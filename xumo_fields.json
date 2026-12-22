@@ -1,10 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "Tyla, Elena Rose and Jeezy",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "AI In Action: Honey & Influencers",
+  "title": "Morning News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371381",
-  "end": "2026-12-22T01:00:00+0000",
-  "start": "2026-12-22T00:00:00+0000"
+  "assetId": "EP036471692853",
+  "end": "2026-12-22T13:00:00+0000",
+  "start": "2026-12-22T12:00:00+0000"
  }
 }
