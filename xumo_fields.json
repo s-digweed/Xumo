@@ -1,11 +1,10 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
-   "tiny": "Reporting breaking news and developing stories in real time."
+   "small": "Reporting of breaking news and developing stories in real time."
   },
-  "episodeTitle": "Life Lessons: Laid Off",
-  "title": "NBC News NOW"
+  "episodeTitle": "Remi Wolf, Joy Crookes, and Jason Derulo",
+  "title": "Top Story With Tom Llamas"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +30,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP034611520263",
-  "end": "2026-12-23T13:00:00+0000",
-  "start": "2026-12-23T12:00:00+0000"
+  "assetId": "EP040015371383",
+  "end": "2026-12-24T01:00:00+0000",
+  "start": "2026-12-24T00:00:00+0000"
  }
 }
