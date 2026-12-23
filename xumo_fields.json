@@ -1,10 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
+   "tiny": "Reporting breaking news and developing stories in real time."
   },
-  "episodeTitle": "Ayra Starr, Madison Beer and Danny Ocean",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "Life Lessons: Laid Off",
+  "title": "NBC News NOW"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371382",
-  "end": "2026-12-23T01:00:00+0000",
-  "start": "2026-12-23T00:00:00+0000"
+  "assetId": "EP034611520263",
+  "end": "2026-12-23T13:00:00+0000",
+  "start": "2026-12-23T12:00:00+0000"
  }
 }
