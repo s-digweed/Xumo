@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Americans who have positively impacted their communities discuss how our country contributed to their success.",
-   "small": "Americans who have positively impacted their communities discuss their success stories."
+   "medium": "Join Savannah Sellers for a festive look at the best lights during the most wonderful time of the year.",
+   "small": "See spectacular holiday light displays bringing festive cheer to cities across the United States."
   },
-  "episodeTitle": "Sports",
-  "title": "NBC Nightly News: Great Americans"
+  "episodeTitle": "Japan",
+  "title": "Holiday Lights"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +31,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP064980610001",
-  "end": "2026-12-25T00:15:00+0000",
-  "start": "2026-12-25T00:00:00+0000"
+  "assetId": "SH067560170000",
+  "end": "2026-12-25T12:30:00+0000",
+  "start": "2026-12-25T12:00:00+0000"
  }
 }
