@@ -1,11 +1,12 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Join Savannah Sellers for a festive look at the best lights during the most wonderful time of the year.",
-   "small": "See spectacular holiday light displays bringing festive cheer to cities across the United States."
+   "medium": "After following the case for more than fifteen years, Dateline delivers a comprehensive report with rarely-seen interrogation video, new insight from prosecutors, and surprising details from the other woman, Amber Frey, who helped uncover the truth.",
+   "small": "Surprising details from Amber Frey, the other woman in Scott's life, and rare police video of Scott.",
+   "tiny": "Surprising details from Amber Frey."
   },
-  "episodeTitle": "Japan",
-  "title": "Holiday Lights"
+  "episodeTitle": "The Laci Peterson Story: A Dateline Investigation",
+  "title": "Dateline NBC"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "SH067560170000",
-  "end": "2026-12-25T12:30:00+0000",
-  "start": "2026-12-25T12:00:00+0000"
+  "assetId": "EP000191552933",
+  "end": "2026-12-26T02:00:00+0000",
+  "start": "2026-12-26T00:00:00+0000"
  }
 }
