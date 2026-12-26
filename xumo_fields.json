@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "After following the case for more than fifteen years, Dateline delivers a comprehensive report with rarely-seen interrogation video, new insight from prosecutors, and surprising details from the other woman, Amber Frey, who helped uncover the truth.",
-   "small": "Surprising details from Amber Frey, the other woman in Scott's life, and rare police video of Scott.",
-   "tiny": "Surprising details from Amber Frey."
+   "medium": "When a young woman is found dead in a field on the outskirts of Green Bay, Wis., a fitness tracker helps detectives solve the mystery.",
+   "small": "A fitness tracker helps detectives solve the mystery of a young woman's death in Wisconsin.",
+   "tiny": "A young woman is found dead in a field."
   },
-  "episodeTitle": "The Laci Peterson Story: A Dateline Investigation",
+  "episodeTitle": "Justice for Nikki",
   "title": "Dateline NBC"
  },
  "channel": {
@@ -32,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191552933",
-  "end": "2026-12-26T02:00:00+0000",
-  "start": "2026-12-26T00:00:00+0000"
+  "assetId": "EP000191553299",
+  "end": "2026-12-26T14:00:00+0000",
+  "start": "2026-12-26T12:00:00+0000"
  }
 }
