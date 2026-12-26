@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "When a young woman is found dead in a field on the outskirts of Green Bay, Wis., a fitness tracker helps detectives solve the mystery.",
-   "small": "A fitness tracker helps detectives solve the mystery of a young woman's death in Wisconsin.",
-   "tiny": "A young woman is found dead in a field."
+   "medium": "The discovery of a 19-year-old's car abandoned on a bridge in New Jersey turns into a missing person case that evolves into a months-long homicide investigation; police discover a plot involving money, close friends and a fatal betrayal.",
+   "small": "A 19-year-old's disappearance evolves into a months-long homicide investigation.",
+   "tiny": "A missing 19-year-old is found murdered."
   },
-  "episodeTitle": "Justice for Nikki",
+  "episodeTitle": "The Betrayal of Sarah Stern",
   "title": "Dateline NBC"
  },
  "channel": {
@@ -32,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553299",
-  "end": "2026-12-26T14:00:00+0000",
-  "start": "2026-12-26T12:00:00+0000"
+  "assetId": "EP000191553080",
+  "end": "2026-12-27T02:00:00+0000",
+  "start": "2026-12-27T00:00:00+0000"
  }
 }
