@@ -1,11 +1,11 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "The discovery of a 19-year-old's car abandoned on a bridge in New Jersey turns into a missing person case that evolves into a months-long homicide investigation; police discover a plot involving money, close friends and a fatal betrayal.",
-   "small": "A 19-year-old's disappearance evolves into a months-long homicide investigation.",
-   "tiny": "A missing 19-year-old is found murdered."
+   "medium": "A mother of two mysteriously vanishes from her parents' Michigan home while going to check the mailbox, leaving her phone and identification behind; police declare her dead without discovering a body.",
+   "small": "A mother of two mysteriously vanishes from her parents' home while going to check the mailbox.",
+   "tiny": "A mother of two mysteriously vanishes."
   },
-  "episodeTitle": "The Betrayal of Sarah Stern",
+  "episodeTitle": "Finding Venus",
   "title": "Dateline NBC"
  },
  "channel": {
@@ -32,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP000191553080",
-  "end": "2026-12-27T02:00:00+0000",
-  "start": "2026-12-27T00:00:00+0000"
+  "assetId": "EP000191553064",
+  "end": "2026-12-27T14:00:00+0000",
+  "start": "2026-12-27T12:00:00+0000"
  }
 }
