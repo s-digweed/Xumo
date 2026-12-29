@@ -1,11 +1,10 @@
 {
  "asset": {
   "descriptions": {
-   "medium": "Reporting breaking news and developing stories in real time; covering the most important stories of the day and taking deep dives on issues.",
-   "tiny": "Reporting breaking news and developing stories in real time."
+   "small": "Reporting of breaking news and developing stories in real time."
   },
-  "episodeTitle": "Authorized Account: CIA Spies",
-  "title": "NBC News NOW"
+  "episodeTitle": "Anthropic Co-Founders Dario And Daniela Amodei (Part 1)",
+  "title": "Top Story With Tom Llamas"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -31,8 +30,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP034611520269",
-  "end": "2026-12-29T13:00:00+0000",
-  "start": "2026-12-29T12:00:00+0000"
+  "assetId": "EP040015371387",
+  "end": "2026-12-30T01:00:00+0000",
+  "start": "2026-12-30T00:00:00+0000"
  }
 }
