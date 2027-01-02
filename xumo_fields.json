@@ -1,10 +1,12 @@
 {
  "asset": {
   "descriptions": {
-   "small": "Reporting of breaking news and developing stories in real time."
+   "medium": "When a young woman is found dead in a field on the outskirts of Green Bay, Wis., a fitness tracker helps detectives solve the mystery.",
+   "small": "A fitness tracker helps detectives solve the mystery of a young woman's death in Wisconsin.",
+   "tiny": "A young woman is found dead in a field."
   },
-  "episodeTitle": "Remi Wolf, Joy Crookes, and Jason Derulo",
-  "title": "Top Story With Tom Llamas"
+  "episodeTitle": "Justice for Nikki",
+  "title": "Dateline NBC"
  },
  "channel": {
   "callsign": "XCHTRS-CMS",
@@ -30,8 +32,8 @@
   "title": "Cheaters"
  },
  "schedule": {
-  "assetId": "EP040015371389",
-  "end": "2027-01-02T01:00:00+0000",
-  "start": "2027-01-02T00:00:00+0000"
+  "assetId": "EP000191553299",
+  "end": "2027-01-02T14:00:00+0000",
+  "start": "2027-01-02T12:00:00+0000"
  }
 }
